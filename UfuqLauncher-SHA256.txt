@@ -1,0 +1,79 @@
+UfuqLauncher.exe — «أُفُق» لانشر هورايزون العربي
+هذا الملف هو نفسه HorizonLauncher.exe الموجود في مجلد artifacts (نفس الحجم ونفس بصمة SHA-256)؛ غُيّر اسم الملف فقط عند النشر على GitHub.
+مكان التحميل: صفحة الإصدارات في المستودع — https://github.com/yasinemohamed123456-blip/ufuq-launcher/releases/tag/v0.2.97
+(المستودع يحتوي الكود المصدري فقط ولا يحتوي على الملف التنفيذي UfuqLauncher.exe؛ الملف مرفق بالإصدار v0.2.97 في Releases.)
+HorizonLauncher.exe  (Horizon 0.2.97 launcher, "Ufuq" Arabic edition: A MICROSOFT ACCOUNT IS REQUIRED TO PLAY — an account that owns Minecraft: Java Edition must be signed in; original owner gate restored, ely.by sign-in and account-free offline play removed, ARABIC language with right-to-left rendering, custom names for versions, Versions and Nightly fixed against GitHub's API rate limit, launcher SELF-UPDATE IS OFF, built with Horizon's own public Microsoft sign-in client ID, Prepare button prepares from the player's own Minecraft install, Windows server-delete bug fixed)
+Size:      38,034,944 bytes
+SHA-256:   6D52E9138E1A12CD540DAD69A0282953156B167A8F872F890CE9E16532452E1B
+Built:     2026-12-31 01:32:52, cargo build --release with HORIZON_MSA_CLIENT_ID=331e08f8-172d-43b9-835a-3108c2fcdbf3 (rustc 1.100.1)
+Signature: NotSigned (unsigned build; SmartScreen may warn on first run)
+Defender:  MpCmdRun.exe -Scan -ScanType 3 -File <release exe> -DisableRemediation
+           -> "found no threats", exit 0, signatures 1.469.40.0, real-time protection on
+
+WHAT'S NEW IN THIS BUILD: a Microsoft account is required to play
+  1. The owner gate is back, as upstream Horizon 0.2.97 has it: Play (Home, instances,
+     `horizon-launcher play`, the MCP server's play) starts the game only while a Microsoft
+     account in the launcher owns Minecraft: Java Edition. Otherwise it refuses with
+     "Sign in with a Microsoft account that owns Minecraft: Java Edition to play." and starts
+     nothing: Home shows the "Microsoft account" row with a Sign in button, Settings > Account
+     says an account that owns the game is needed, and the gate screen opens once with
+     "Sign in" / "Not now" (screenshots/05-gate.png).
+  2. ely.by sign-in is removed: no account/ely.rs, no Settings row, no `account ely-sign-in`
+     command or MCP mention, no ely keys in lang/*.json. An ely.by account can never own
+     Minecraft: Java Edition.
+  3. Account-free offline play is removed: offline names play only beside an owning Microsoft
+     account (LAN and offline-mode servers), as upstream. account::launch iterates the
+     signed-in accounts, renews the session and returns NoOwner when none owns the game; with
+     no network the last ownership answer stands.
+  4. The extras that hung off the removed behaviour are gone too: the game's made-up name
+     skin ("Skin..." on that row) and the ely.by / "Playing offline" rows on Home. Reverted
+     to upstream: src/account.rs, src/account/tests.rs, tests/owner_gate.rs, src/owner_page.rs,
+     src/servers_page.rs, src/mcp.rs, src/cli_tools.rs, src/switch_page.rs, src/cli.rs (only
+     the two Arabic-language lines kept), and in src/main.rs the home rows, the account rows
+     and the account settings text.
+
+FEATURES STILL IN THIS BUILD (unchanged from the previous build)
+  - Arabic (ar) interface: lang/ar.json (191 strings), Settings > Language, `settings language ar`,
+    RTL rendering with a vendored patched GPUI 0.2.2; English, French and Russian still there.
+  - Custom names for versions: Rename on a release row or the Nightly card, saved in
+    settings.json under version_names; shown on Versions, the Nightly card and the Play picker.
+  - Versions never goes empty when GitHub's API refuses: releases pages fallback, saved
+    releases-cache.json, Nightly from releases.atom.
+  - Nightly builds on the Versions page while Settings > Nightly builds is on.
+  - "Prepare" replaces Play for a version without prepared resources; it builds them from the
+    player's own Minecraft install and needs no account ("Download and prepare" still needs an
+    owning Microsoft account).
+  - Built-in Microsoft client ID 331e08f8-172d-43b9-835a-3108c2fcdbf3 (public app ID from the
+    official launcher, not a secret); a runtime HORIZON_MSA_CLIENT_ID overrides it.
+  - Self-update off: backend::self_update_allowed() is false; `update --check` still reports a
+    launcher release, `update` prints "this build does not replace itself.".
+  - Windows server-delete bug fixed (trash_stopped_server drops the lock first).
+
+CHECKS (this build, HORIZON_MSA_CLIENT_ID set)
+  cargo check --all-targets: exit 0
+  cargo test --lib: 223 passed, 0 failed, 3 ignored
+  cargo test --bin horizon-launcher: 43 passed, 0 failed, 1 ignored
+  cargo test --test owner_gate: 2 passed, 0 failed (CLI and MCP refuse to play, no sessions
+    folder, offline name kept)
+  cargo test --lib i18n::tests: 3 passed, 0 failed (every tr("...") string exists in ar/fr/ru,
+    no unused key, same {hole} sets)
+  cargo clippy --all-targets -- -D warnings: exit 0
+  release exe on a scratch home holding only an offline name:
+    - `account --help` lists no ely-sign-in
+    - `play` -> exit 1, "Sign in with a Microsoft account that owns Minecraft: Java Edition to
+      play. Sign in with `horizon-launcher account sign-in`.", no sessions folder created
+    - `account list` -> "* Builder_1  offline" then the NEEDS_OWNER line
+    - `--version` -> horizon-launcher 0.2.0
+  screenshots recaptured with this exe and the Arabic UI: the gate screen (screenshots/05-gate.png)
+    and Home after "Not now" (screenshots/01-home.png).
+  Defender: MpCmdRun.exe -Scan -ScanType 3 -File horizon-launcher.exe -DisableRemediation ->
+  "found no threats", exit 0, signatures 1.469.40.0, real-time protection on.
+
+NOT VERIFIED
+  - A real interactive sign-in with a Microsoft account that owns the game, and a Play launch
+    after it (no account credentials were used). The gate was verified from the outside as
+    described above and by the upstream owner_gate tests.
+  - e2e/run-e2e.ps1 (the old 83-check suite) was written for the account-free / ely.by build
+    and was not updated or run against this exe; its offline and ely.by sections no longer
+    apply.
+  - The black wait after a successful Play (the game's own startup) is unchanged.
