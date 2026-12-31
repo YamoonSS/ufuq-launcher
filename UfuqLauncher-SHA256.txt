@@ -1,0 +1,124 @@
+UfuqLauncher.exe — «أُفُق» لانشر هورايزون العربي
+هذا الملف هو نفسه HorizonLauncher.exe الذي بُني وسُلّم سابقًا (نفس الحجم ونفس بصمة SHA-256)؛ غُيّر اسم الملف فقط عند النشر على GitHub.
+مكان التحميل: صفحة الإصدارات في المستودع — https://github.com/yasinemohamed123456-blip/ufuq-launcher/releases/tag/v0.2.97
+(المستودع يحتوي الكود المصدري فقط ولا يحتوي على الملف التنفيذي UfuqLauncher.exe؛ الملف مرفق بالإصدار v0.2.97 في Releases.)
+
+UfuqLauncher.exe  ("Ufuq" = the Arabic edition of the Horizon 0.2.97 launcher: CUSTOM NAMES FOR VERSIONS, offline play with NO Microsoft account needed, ely.by sign-in, offline skin/cape, Versions and Nightly fixed against GitHub's API rate limit, launcher SELF-UPDATE IS OFF, built with Horizon's own public Microsoft sign-in client ID, NO owner gate blocks Play, Prepare button prepares from the player's own Minecraft install with no account, ARABIC language with right-to-left rendering, Windows server-delete bug fixed)
+Size:      38,151,168 bytes
+SHA-256:   7394D8D295FB27727E20747884102F2A0DD718658EA7EB308800DB81AD13C4F5
+Built:     2026-12-30 14:54:26, cargo build --release with HORIZON_MSA_CLIENT_ID=331e08f8-172d-43b9-835a-3108c2fcdbf3 (rustc 1.100.1)
+Signature: NotSigned (unsigned build; SmartScreen may warn on first run)
+Defender:  MpCmdRun.exe -Scan -ScanType 3 -File UfuqLauncher.exe -DisableRemediation
+           -> "found no threats", exit 0, signatures 1.469.39.0, real-time protection on
+
+WHAT'S NEW IN THIS BUILD: custom names for versions
+  1. Every release row on the Versions page and the Nightly card now has a Rename (إعادة تسمية)
+     button. It opens a small editor under the row: a text field (up to 48 characters), Save
+     (حفظ) and Cancel (إلغاء). Enter saves, Escape cancels.
+  2. The chosen name is shown instead of the version number on the Versions row, on the
+     Nightly card, and in the Play version picker (both the button and the menu). The real tag
+     (for example V0.2.97 or NIGHTLY-2026-12-29-FBF1EC3) stays in the small meta line beside
+     the date and size, so the version is still identifiable.
+  3. Saved in settings.json under "version_names" (tag -> name); nothing changes in the
+     versions folders. The tag still identifies the version for installed instances, updates
+     and the game folder, so renaming never moves or re-downloads anything.
+  4. Emptying the field (or typing just the plain number, e.g. 0.2.97 for v0.2.97) and saving
+     removes the custom name and shows the number again. Saving an unchanged name writes
+     nothing. Control characters are turned into spaces; surrounding spaces are trimmed.
+  5. Works in Arabic, French and Russian UI ("Rename" and "Save" added to all three language
+     files: 198 strings each) and in English. Arabic names join and read right to left in
+     the field, the row title and the picker; the overall layout stays left to right.
+  6. Files: src/backend.rs (Settings::version_names, version_name, version_label,
+     rename_version + unit test), src/main.rs (rename editor, title, picker, rows),
+     launcher/README.md ("Version names" bullet).
+
+PREVIOUS CHANGES STILL IN THIS BUILD
+  - Versions no longer goes empty when GitHub's API refuses the launcher (anonymous rate
+    limit of 60 requests an hour):
+    a. Releases list falls back to GitHub's releases pages (10 per page, newest first, every
+       game tag v0.2.x back to v0.2.0). Forced API failure test on the previous build: 98
+       releases listed in about 11 s.
+    b. Saved list: every good list is written to releases-cache.json in the launcher's data
+       folder. Startup reuses it for 15 minutes; if the network is down and both the API and
+       the releases pages fail, the last saved list is shown. "Try again" always asks GitHub.
+    c. Nightly: when the API refuses, the latest build comes from the repository's releases
+       feed (releases.atom).
+    d. A list read from the releases pages has no release notes and no file sizes (rows show
+       the date only).
+  - Nightly appears on the Versions page while Settings > Nightly builds is on: a card above
+    the release list with the latest nightly-<date>-<commit>, its release title, the date,
+    "In use" / "Installed", Use, Rename and Remove / Remove for good. It never enters the
+    release list itself or the release update line.
+  - Arabic RTL rendering (vendored patched GPUI 0.2.2 via [patch.crates-io]): right-to-left
+    runs, wrapping and alignment for Arabic lines; layout, sidebar and buttons stay LTR.
+  - No owner gate: account::launch_microsoft never returns NoOwner; without tokens or with
+    "not owned" Play still starts the game offline as the game's own made-up name, with
+    "Playing offline: <reason>" under Play. The owner screen only opens on Sign in.
+  - "Prepare" replaces Play for a version that lacks prepared resources; it builds them from
+    the player's own Minecraft install with no account. "Download and prepare" still needs an
+    owning Microsoft account.
+  - Built-in Microsoft client ID 331e08f8-172d-43b9-835a-3108c2fcdbf3 (public app ID from the
+    official launcher, not a secret); a runtime HORIZON_MSA_CLIENT_ID overrides it.
+  - Self-update off: backend::self_update_allowed() is false; update --check still reports a
+    launcher release, update prints "this build does not replace itself.".
+  - ely.by sign-in, offline names, offline skin/cape (HORIZON_OFFLINE_SKIN, ..._MODEL,
+    HORIZON_OFFLINE_CAPE).
+  - Arabic (ar) as a language: lang/ar.json (now 198 strings), Settings > Language, settings
+    language ar.
+  - Windows server-delete bug fixed (trash_stopped_server drops the lock first).
+
+KNOWN LIMIT (NOT FIXED HERE): the black wait after Play
+  Pressing Play on an offline or prepared instance starts the prebuilt upstream
+  horizon-client.exe at once; the launcher draws no black overlay ("Running" shows under Play).
+  The black window is the game's own startup: it creates its window with an empty placeholder,
+  and the title artwork only appears after its resource-loader thread has decoded every GUI
+  texture and the panorama ("Horizon: UI bundle ready after N ms" in the game's log, which the
+  launcher's Console page shows). How long that takes depends on the machine's disk and CPU,
+  and later launches decode everything again; no command-line flag or environment variable
+  skips it. The fix belongs in the game client; this bundle does not rebuild or ship the
+  game, so the wait is unchanged.
+
+TESTS (this build, HORIZON_MSA_CLIENT_ID set)
+  cargo test --lib: 229 passed, 0 failed, 3 ignored
+  cargo test --bin horizon-launcher: 43 passed, 0 failed, 1 ignored
+  cargo test --test owner_gate: 3 passed, 0 failed
+  cargo test --lib i18n::tests: 3 passed, 0 failed (every tr("...") string exists in ar/fr/ru,
+    no unused key, same {hole} sets)
+  cargo clippy --all-targets -- -D warnings: exit 0 (only the 2 known warnings inside the
+    vendored gpui dependency, taffy.rs)
+  e2e/run-e2e.ps1 on this exe: 83 passed, 0 failed (section 7 versions ran against the live
+    API this time)
+  GUI rename checks on this exact release exe, scratch home, language ar, invalid GitHub
+    token, saved releases list seeded with the 5 real release names (v0.2.97 ... v0.2.93) and
+    Nightly loaded live through releases.atom:
+    - Versions rows show Rename on the Nightly card, the selected row (Rename, Remove), the
+      installed rows (Use, Rename, Remove) and the installable rows (Rename, Install); all
+      fit the row width.
+    - Rename on v0.2.97 -> field focused, typed keys (the test machine's keyboard layout is
+      Arabic, so Latin key presses arrive as Arabic letters) -> Enter saved
+      version_names["v0.2.97"]; row title, meta tag line and Play picker (button + menu row)
+      showed the name, Arabic joined right to left.
+    - Rename on the Nightly card -> Enter saved under the nightly tag; card title and meta
+      showed the name and the tag.
+    - Rename on v0.2.96 -> typed, clicked Save -> saved; reopened, cleared the field, Enter ->
+      the v0.2.96 entry was removed from settings.json and the row showed 0.2.96 again.
+    - Rename on v0.2.95 -> typed -> Escape -> no entry written.
+    - Screenshots with meaningful Arabic names seeded in the scratch settings:
+      e2e/shots-ar/final-versions.png (rows: بناء التجربة، نسختي المفضلة، النسخة الهادئة،
+      0.2.95 ...), final-editor.png (editor open on v0.2.97), final-picker.png (Play version
+      picker). Driver: e2e/shot-rename.ps1.
+
+NOT VERIFIED
+  - The releases-page fallback (invalid token -> GitHub releases pages) was not re-run on
+    this exact exe this round: the network was slow (the pages did not finish loading within
+    25 s; the API answered in 1.5 s and releases.atom in 4 s). That code path was not
+    touched by the rename feature; it was verified on the previous build (see above) and the
+    e2e suite's versions section passed against the live API.
+  - Typing real Arabic text into the rename field with a normal Arabic keyboard (the test
+    posted key presses through the machine's Arabic layout, producing Arabic letters with
+    right-to-left joining; meaningful Arabic names were seeded in settings.json to check the
+    display).
+  - A real nightly download/install this round; clicking Install / Use / Remove by hand after
+    a rename (the buttons are the same controls as before; only the title text changes).
+  - The prebuilt upstream game may still draw the default skin even though the launcher passes
+    the skin/cape files; and the Play black wait described above remains.
