@@ -69,7 +69,7 @@ Size:    38,034,944 bytes
 المتطلبات: Windows 10/11 (64-بت)، [Rust](https://rustup.rs) (rustc 1.100.1 والإصدارات الأحدث) وأدوات البناء من Visual Studio (C++ Build Tools).
 
 ```powershell
-git clone https://github.com/yasinemohamed123456-blip/ufuq-launcher.git
+git clone https://github.com/YamoonSS/ufuq-launcher.git
 cd ufuq-launcher\launcher
 $env:HORIZON_MSA_CLIENT_ID = "331e08f8-172d-43b9-835a-3108c2fcdbf3"
 cargo build --release
